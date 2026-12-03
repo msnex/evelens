@@ -2,11 +2,11 @@ name: valkey
 
 services:
   valkey:
-    image: valkey/valkey:9.1.2
+    image: valkey/valkey:9.1.4
     container_name: valkey
     network_mode: host
     environment:
-      - VALKEY_EXTRA_FLAGS=--maxmemory 1gb --maxmemory-policy noeviction --save "" --appendonly no
+      - VALKEY_EXTRA_FLAGS=--bind 127.0.0.1 --maxmemory 1gb --maxmemory-policy noeviction --save "" --appendonly no
     mem_swappiness: 0
     memswap_limit: 8g
     deploy:
