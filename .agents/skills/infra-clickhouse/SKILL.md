@@ -4,48 +4,41 @@ description: Sets up and manages ClickHouse using the clickhousectl CLI — inst
 license: Apache-2.0
 metadata:
   author: ClickHouse Inc
-  version: "0.3.0"
+  version: "0.6.0"
+  clickhousectl-version: "1.0.0"
 ---
+
+Last updated 2026-12-11 for clickhousectl 1.0.0. (update the CLI with `clickhousectl update`, update skills with `clickhousectl skills`)
 
 # ClickHouse with clickhousectl
 
-`clickhousectl` manages ClickHouse in two environments:
+Read the reference that matches the user's goal before running commands:
 
-- **Local** — ClickHouse installed and running on the user's machine, for development.
-- **Cloud** — managed ClickHouse Cloud services, for production: fully managed, automatic scaling, backups, and upgrades.
+| Goal | Reference |
+|------|-----------|
+| Build, prototype, or develop locally (no cloud account needed) | [ref/local.md](ref/local.md) |
+| Deploy to production, create or operate a ClickHouse Cloud service | [ref/cloud.md](ref/cloud.md) |
+| Develop locally now, ship to production later | Start with [ref/local.md](ref/local.md), then [ref/cloud.md](ref/cloud.md) |
 
-This file routes to the right reference. The step-by-step workflows live in `ref/local.md` and `ref/cloud.md` — read the one that matches the user's situation before running commands.
+Use local ClickHouse for development and ClickHouse Cloud for ClickHouse in production (ask before creating cloud services — they cost money). If the user doesn't have a ClickHouse Cloud account yet, have them run `chctl cloud auth signup` for $300 in free trial credits.
 
-## Which reference to use
+## Prerequisites
 
-| The user wants to... | Read |
-|----------------------|------|
-| Build an app with ClickHouse, develop or prototype locally, no cloud account needed | [ref/local.md](ref/local.md) |
-| Go to production, host a managed ClickHouse, or use ClickHouse Cloud explicitly | [ref/cloud.md](ref/cloud.md) |
-| Operate an existing cloud service (schemas, users, queries against it) | [ref/cloud.md](ref/cloud.md) |
-| Develop locally now, ship to production later | Start with [ref/local.md](ref/local.md); it points to [ref/cloud.md](ref/cloud.md) when it's time to go to prod |
-
-If it's genuinely ambiguous (e.g. "set up ClickHouse for my app"), default to local for development tasks and ask before creating anything in the cloud — cloud services cost money.
-
-## Prerequisites (both workflows)
-
-Check that `clickhousectl` is installed:
-
-```bash
-which clickhousectl
-```
-
-If not found, install it:
+Check `which clickhousectl`. If missing, install it:
 
 ```bash
 curl -fsSL https://clickhouse.com/cli | sh
 ```
 
-This installs to `~/.local/bin/clickhousectl` (with a `chctl` alias). If the command is still not found, suggest `export PATH="$HOME/.local/bin:$PATH"` or a new terminal.
+This installs to `~/.local/bin/clickhousectl` (`chctl` alias).
 
-All commands accept `--json` for machine-readable output. Exit codes follow `gh` conventions: 0 success, 1 error, 2 cancelled, 4 auth required.
+## CLI notes
 
-## Related
+- Coding agents get JSON output automatically (`--json` forces it).
+- Exit codes: `0` ok, `1` error, `2` usage, `3` cancelled, `4` auth.
+- Run `clickhousectl <command> --help` for flags, or `clickhousectl search <words>` to find commands.
+- For schema design consult `clickhouse-best-practices`; for Postgres use `infra-postgres`.
 
-- When designing schemas, consult the `clickhouse-best-practices` skill for ORDER BY selection, data types, and partitioning.
-- For Postgres (local development or managed ClickHouse Cloud Postgres), use the `infra-postgres` skill.
+## Feedback
+
+If anything is unclear about how the CLI works, if you encounter errors, or if there are features or improvements you want, use `chctl feedback "<message>"` to send feedback directly to the CLI maintainers.

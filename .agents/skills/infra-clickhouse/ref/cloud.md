@@ -1,148 +1,99 @@
 # ClickHouse Cloud
 
-Deploying to ClickHouse Cloud with `clickhousectl`: account setup, CLI authentication, service creation, schema migration, and connecting the application. Follow these steps in order.
+Deploy to ClickHouse Cloud with `clickhousectl`.
 
-## Step 1: Sign up for ClickHouse Cloud
+## 1. Authenticate & pin an organization
 
-Before using any cloud commands, the user needs a ClickHouse Cloud account.
-
-**Ask the user:** "Do you already have a ClickHouse Cloud account?"
-
-**If they do not have an account**, explain:
-
-> ClickHouse Cloud is a fully managed service that runs ClickHouse for you — no infrastructure to maintain, automatic scaling, backups, and upgrades included. There's a free trial so you can get started without a credit card.
->
-> To create an account, go to: **https://clickhouse.cloud**
->
-> Sign up with your email, Google, or GitHub account. Once you're in the console, let me know and we'll continue with the next step.
-
-**Wait for the user to confirm** they have signed up or already have an account before proceeding.
-
-## Step 2: Authenticate the CLI
-
-Authenticate `clickhousectl` with a ClickHouse Cloud API key. Write operations (creating services, users, etc.) require API key auth — OAuth login is read-only.
-
-### Create an API key
-
-Guide the user through creating one in the ClickHouse Cloud console:
-
-> 1. Click the **gear icon** (Settings) in the left sidebar
-> 2. Go to **API Keys**
-> 3. Click **Create API Key**
-> 4. Give it a name (e.g., "clickhousectl")
-> 5. Select the **Admin** role for the key. Admin is needed because `cloud service query` auto-provisions a per-service query endpoint API key on first use, which requires permission to create keys. Developer-scoped keys can manage services but may not be able to complete the auto-provisioning step.
-> 6. Click **Generate API Key**
-> 7. **Copy both the Key ID and the Key Secret** — the secret is only shown once
-
-### Authenticate clickhousectl with the key
-
-Ask the user to **open a new terminal tab in the same working directory** and run the login command there with their Key ID and Secret — this keeps the secret out of the chat session. Tell them to come back and let you know once it's done.
-
-```bash
-clickhousectl cloud auth login --api-key <key> --api-secret <secret>
-```
-
-Both `--api-key` and `--api-secret` are required — if the user only has one, tell them both are needed.
-
-**To verify authentication works:**
+Check existing credentials and pins first:
 
 ```bash
 clickhousectl cloud auth status
-clickhousectl cloud org list
+clickhousectl cloud use
 ```
 
-This should return the user's organization.
+`cloud auth status` always exits `0` — check `write_access` in its output. If verified write credentials and an org pin are already active, skip to Step 2.
 
-## Step 3: Create a cloud service
+If the user does not have a ClickHouse Cloud account yet, have them run `chctl cloud auth signup` for $300 in free trial credits before continuing.
 
-Create a new ClickHouse Cloud service:
+### Interactive agent flow (preferred — `cloud access` loop)
+
+1. Sign in via browser if `cloud auth status` shows no valid OAuth session (OAuth is read-only):
+
+   ```bash
+   clickhousectl cloud auth login
+   ```
+
+2. List organizations and pin one (required — Cloud commands never auto-detect an org):
+
+   ```bash
+   clickhousectl cloud org list
+   clickhousectl cloud use --org <org-id-or-name>
+   ```
+
+3. Inspect roles and request a short-lived browser-approved write key:
+
+   ```bash
+   clickhousectl cloud access roles
+   clickhousectl cloud access request --perms role:<role-uuid> \
+     --purpose "Create and configure ClickHouse Cloud service"
+   ```
+
+   Access requests must be approved by the user in the browser, giving the agent a safe way to ask for write permission. Once approved, the key is active for writes; repeat `cloud access request` if it expires.
+
+### Static API key alternative (headless/CI or console key)
+
+Have the user create a key in ClickHouse Cloud Console (Admin role) and run `clickhousectl cloud auth login --interactive` in a **separate terminal** (never paste secrets in chat), or set `CLICKHOUSE_CLOUD_API_KEY` and `CLICKHOUSE_CLOUD_API_SECRET`. Then pin the org with `clickhousectl cloud use --org <org-id-or-name>`.
+
+Verify identity and org access with `clickhousectl cloud auth whoami` if needed.
+
+## 2. Create a service
 
 ```bash
-clickhousectl cloud service create --name <service-name>
+clickhousectl cloud clickhouse create --name <service-name> --dotenv .env.admin --wait
 ```
 
-From the output, add the HTTPS host and port to `.env` as `CLICKHOUSE_HOST` and `CLICKHOUSE_PORT`. Make sure `.env` is gitignored.
+- `--dotenv .env.admin` saves the one-time `default` password and connection settings to `.env.admin`. Gitignore `.env.admin`; if lost, recover with `clickhousectl cloud clickhouse reset-password --clickhouse <id-or-name>`.
+- Optionally pin the service with `clickhousectl cloud use --clickhouse <service-name>`, or pass `--clickhouse <service-name>` on each command (destructive commands always require `--clickhouse` explicitly).
 
-Then poll until the service state is `running`:
+## 3. Migrate schemas & verify
 
-```bash
-clickhousectl cloud service get <service-id>
-```
-
-## Step 4: Migrate schemas
-
-If the user has local table definitions (e.g., from the local workflow in [local.md](local.md)), migrate them to the cloud service.
-
-Use `cloud service query` to run SQL against the cloud service over HTTP. Just pass the service name (or `--id`).
-
-**Read the local schema files** from `clickhouse/tables/` and apply each one to the cloud service:
+Apply each SQL file one statement per call (tables before materialized views):
 
 ```bash
-clickhousectl cloud service query --name <service-name> \
+clickhousectl cloud clickhouse query --clickhouse <service-name> \
   --queries-file clickhouse/tables/<table>.sql
 ```
 
-Apply them in dependency order — tables referenced by materialized views should be created first.
-
-**Also apply materialized views** if they exist:
+Verify tables and columns:
 
 ```bash
-clickhousectl cloud service query --name <service-name> \
-  --queries-file clickhouse/materialized_views/<view>.sql
+clickhousectl cloud clickhouse query --clickhouse <service-name> --query "SHOW TABLES"
+clickhousectl cloud clickhouse query --clickhouse <service-name> --query "DESCRIBE TABLE <table-name>"
 ```
 
-To target a specific database, pass `--database <name>`.
+Users can run `clickhousectl cloud clickhouse client --clickhouse <service-name>` themselves for interactive SQL; agents should use `query`.
 
-## Step 5: Verify the deployment
+## 4. Create a dedicated application user
 
-Connect to the cloud service and confirm tables exist:
+Don't use `default` in application code. Write host, ports, and TLS settings to `.env` (gitignore `.env`):
 
 ```bash
-clickhousectl cloud service query --name <service-name> --query "SHOW TABLES"
+clickhousectl cloud clickhouse dotenv --clickhouse <service-name>
 ```
 
-Run a test query to confirm the schema is correct:
-
-```bash
-clickhousectl cloud service query --name <service-name> --query "DESCRIBE TABLE <table-name>"
-```
-
-## Step 6: Create a dedicated user for the application
-
-The `default` user has full admin rights and should not be used by the application. Create a dedicated user scoped to the schema deployed in Step 4.
-
-Generate a strong random password and append the credentials to `.env` **before** creating the user, so the password is persisted even if a subsequent step fails:
+Generate a strong password, persist `CLICKHOUSE_USER=app_user` and `CLICKHOUSE_PASSWORD` to `.env`, then create the user with least-privilege grants (run in the same shell so `$PASSWORD` stays set):
 
 ```bash
 PASSWORD=$(openssl rand -base64 32)
-echo "CLICKHOUSE_USER=app_user" >> .env
-echo "CLICKHOUSE_PASSWORD=$PASSWORD" >> .env
-```
+grep -v -e '^CLICKHOUSE_USER=' -e '^CLICKHOUSE_PASSWORD=' .env > .env.tmp && mv .env.tmp .env
+printf 'CLICKHOUSE_USER=app_user\nCLICKHOUSE_PASSWORD=%s\n' "$PASSWORD" >> .env
 
-Then create the user and grant the minimum permissions the app needs. Replace `<database>` with the database the schema lives in (often `default`):
-
-```bash
-clickhousectl cloud service query --name <service-name> --query \
+clickhousectl cloud clickhouse query --clickhouse <service-name> --query \
   "CREATE USER app_user IDENTIFIED BY '$PASSWORD'"
-
-clickhousectl cloud service query --name <service-name> --query \
+clickhousectl cloud clickhouse query --clickhouse <service-name> --query \
   "GRANT SELECT, INSERT ON <database>.* TO app_user"
+clickhousectl cloud clickhouse query --clickhouse <service-name> --query \
+  "SHOW GRANTS FOR app_user"
 ```
 
-Adjust the grants to fit the app:
-
-- Read-only app → drop `INSERT`
-- Needs to create/drop its own tables → also grant `CREATE TABLE, DROP TABLE` on the database (but prefer running migrations as the admin user instead)
-- Multiple databases → repeat the `GRANT` per database, or scope per table with `ON <database>.<table>`
-
-Verify the user exists and has the expected grants:
-
-```bash
-clickhousectl cloud service query --name <service-name> --query "SHOW GRANTS FOR app_user"
-```
-
-ClickHouse cannot reveal the password later, so if `.env` is lost, the user must reset the password via `ALTER USER app_user IDENTIFIED BY '<new>'`.
-
----
-
-The application can now use the credentials in `.env` to connect to ClickHouse Cloud.
+Adjust grants to match the app (e.g. drop `INSERT` for read-only, or scope to `<database>.<table>`). The application can now connect using `.env`.

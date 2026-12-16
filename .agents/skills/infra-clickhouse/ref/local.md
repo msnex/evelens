@@ -1,64 +1,38 @@
 # Local ClickHouse for development
 
-Setting up a complete local ClickHouse development environment with `clickhousectl`. Follow these steps in order.
-
-## Step 1: Install ClickHouse and set the default
-
-Install the latest ClickHouse version and set it as the system default:
+## 1. Install ClickHouse
 
 ```bash
 clickhousectl local use latest
 ```
 
-This installs ClickHouse, sets it as the default version used by `clickhousectl local` commands, and symlinks `~/.local/bin/clickhouse` to the binary, putting `clickhouse` on your PATH (meaning you can invoke `clickhouse` directly, e.g. `clickhouse client` if needed).
+Installs the latest ClickHouse, sets it as the default for `clickhousectl local`, and puts `clickhouse` on `PATH`.
 
-You can use other version specifiers like `stable`, `26.4`, `26.4.2.10` when needed.
+## 2. Initialize the project
 
-## Step 2: Initialize the project
-
-From the user's project root directory:
+From the project root:
 
 ```bash
 clickhousectl local init
 ```
 
-This creates a standard folder structure:
+Idempotently creates `clickhouse/` (`config.d/`, `tables/`, `materialized_views/`, `queries/`, `seed/`, `udfs/`). Skip if the project already has its own SQL directory layout.
 
-```
-clickhouse/
-  tables/                 # CREATE TABLE statements
-  materialized_views/     # Materialized view definitions
-  queries/                # Saved queries
-  seed/                   # Seed data / INSERT statements
-```
-
-**Note:** This step is optional. If the user already has their own folder structure for SQL files, skip this and adapt the later steps to use their paths.
-
-## Step 3: Start a local server
+## 3. Start a local server
 
 ```bash
-clickhousectl local server start --name <name>
+clickhousectl local clickhouse start <name>
+clickhousectl local status
 ```
 
-This starts a ClickHouse server in the background.
+Starts a ClickHouse server in the background. `local status` shows running instances and their exposed ports.
 
-**To check running servers and see their exposed ports:**
+## 4. Create schema, seed, and verify
 
-```bash
-clickhousectl local server list
-```
-
-## Step 4: Create the schema
-
-Based on the user's application requirements, write CREATE TABLE SQL files.
-
-**Write each table definition to its own file** in `clickhouse/tables/`:
-
-```bash
-# Example: clickhouse/tables/events.sql
-```
+Write one `CREATE TABLE` file per table in `clickhouse/tables/` (consult `clickhouse-best-practices` if available for `ORDER BY`, types, and partitioning):
 
 ```sql
+-- clickhouse/tables/events.sql
 CREATE TABLE IF NOT EXISTS events (
     timestamp DateTime,
     user_id UInt32,
@@ -69,48 +43,33 @@ ENGINE = MergeTree()
 ORDER BY (event_type, timestamp)
 ```
 
-When designing schemas, if the `clickhouse-best-practices` skill is available, consult it for guidance on ORDER BY column selection, data types, and partitioning.
-
-**Apply the schema to the running server:**
+Apply tables, optional seed files in `clickhouse/seed/`, and verify with `--query`:
 
 ```bash
-clickhousectl local client --name <name> --queries-file clickhouse/tables/events.sql
+clickhousectl local client <name> --queries-file clickhouse/tables/events.sql
+clickhousectl local client <name> --queries-file clickhouse/seed/events.sql   # optional
+clickhousectl local client <name> --query "SHOW TABLES"
+clickhousectl local client <name> --query "SELECT count() FROM events"
 ```
 
-## Step 5: Seed data (optional)
+## 5. Wire up the application
 
-If the user needs sample data for development, write INSERT statements to `clickhouse/seed/`:
+From the project root:
 
 ```bash
-# Example: clickhouse/seed/events.sql
+clickhousectl local clickhouse dotenv <name>
 ```
 
-```sql
-INSERT INTO events (timestamp, user_id, event_type, properties) VALUES
-    ('2024-01-01 00:00:00', 1, 'page_view', '{"page": "/home"}'),
-    ('2024-01-01 00:01:00', 2, 'click', '{"button": "signup"}');
-```
+Writes `CLICKHOUSE_HOST`, `CLICKHOUSE_PORT`, and `CLICKHOUSE_HTTP_PORT` to `.env`. Ensure `.env` is gitignored, then read those variables from the app.
 
-**Apply seed data:**
+## 6. Lifecycle & production
 
 ```bash
-clickhousectl local client --name <name> --queries-file clickhouse/seed/events.sql
+clickhousectl local clickhouse list
+clickhousectl local clickhouse stop <name>
+clickhousectl local clickhouse remove <name>   # stopped servers only; deletes data
 ```
 
-## Step 6: Verify the setup
+`stop` preserves data; `remove` is irreversible — confirm with the user before removing a server.
 
-Confirm tables were created:
-
-```bash
-clickhousectl local client --name <name> --query "SHOW TABLES"
-```
-
-Run a test query:
-
-```bash
-clickhousectl local client --name <name> --query "SELECT count() FROM events"
-```
-
-## Going to production
-
-When the user is ready to move from local development to a managed ClickHouse Cloud service, read [cloud.md](cloud.md) — it covers authentication, creating the service, migrating the local schema, and connecting the application.
+Ready for production? Read [cloud.md](cloud.md).

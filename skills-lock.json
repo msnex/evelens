@@ -1,29 +1,32 @@
 {
-  "version": 1,
   "skills": {
     "antd": {
-      "source": "ant-design/ant-design-cli",
-      "sourceType": "github",
+      "computedHash": "5a3feb6a3530550e759edacf9e89dfc1f05a3b39c5125afeae5dad829dad66b6",
       "skillPath": "skills/antd/SKILL.md",
-      "computedHash": "b5ba1145c24be0fd8f03714d3cfdaf8b9f93d8e8ef441c756709561d072ced27"
+      "source": "ant-design/ant-design-cli",
+      "sourceType": "github"
     },
     "clickhouse-architecture-advisor": {
-      "source": "clickhouse/agent-skills",
-      "sourceType": "github",
+      "commit": "0f0d2a01c3043888aeadefe98ade9c710a611d9c",
+      "computedHash": "f2bd13f9792590894cf126875db23775e92da3514799baad84abe9a91002105d",
       "skillPath": "skills/clickhouse-architecture-advisor/SKILL.md",
-      "computedHash": "5cecc53a1aa47ff41f84b7f984c1242d70af09b8bbce4f52d423dd5a06f5ae0b"
+      "source": "ClickHouse/agent-skills",
+      "sourceType": "github"
     },
     "clickhouse-best-practices": {
-      "source": "clickhouse/agent-skills",
-      "sourceType": "github",
+      "commit": "0f0d2a01c3043888aeadefe98ade9c710a611d9c",
+      "computedHash": "9f89e345eca543aa85077b886f84bdc4c984fead28673a48319e354e29d9dacd",
       "skillPath": "skills/clickhouse-best-practices/SKILL.md",
-      "computedHash": "4523a31bd5911ec70b68533d7d15bc445bca2e77b1bd6f649d5a36d52bdcc099"
+      "source": "ClickHouse/agent-skills",
+      "sourceType": "github"
     },
     "infra-clickhouse": {
-      "source": "clickhouse/agent-skills",
-      "sourceType": "github",
+      "commit": "0f0d2a01c3043888aeadefe98ade9c710a611d9c",
+      "computedHash": "d9fdf39e298701505a86c7e5b896ff98300cbc2bc95d713cf3fb8e2d6c67c8c2",
       "skillPath": "skills/infra-clickhouse/SKILL.md",
-      "computedHash": "9a0441440157b7d5ab416750b200ca79196d9d725c01a9bbdb1546428c598c7e"
+      "source": "ClickHouse/agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }

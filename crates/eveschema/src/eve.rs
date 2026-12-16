@@ -32,6 +32,7 @@ pub struct EveJsonSchema {
     pub tx_id: Option<u64>,
     pub host: Option<String>,
     pub alert: Option<Alert>,
+    pub payload: Option<String>,
     pub app_proto: Option<String>,
     pub http: Option<Http>,
     pub flow: Option<Flow>,
@@ -53,6 +54,17 @@ pub struct Alert {
     pub severity: i32,
     pub rule: Option<String>,
     pub xff: Option<String>,
+    pub matched: Option<Vec<AlertMatched>>,
+}
+
+/// `alert.matched[]` object from the alert schema.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AlertMatched {
+    pub buffer: Option<String>,
+    pub transforms: Option<Vec<String>>,
+    pub offset: u64,
+    pub length: u32,
+    pub data: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

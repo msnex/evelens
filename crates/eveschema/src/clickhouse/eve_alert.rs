@@ -33,6 +33,8 @@ pub const EVE_ALERT_SCHEMA_CREATE_SQL: &str = concat!(
     " severity Int32 DEFAULT 0,",
     " rule String DEFAULT '',",
     " xff String DEFAULT '',",
+    " payload String DEFAULT '',",
+    " matched Array(Tuple(LowCardinality(String), Array(LowCardinality(String)), UInt64, UInt32, String)) DEFAULT [],",
     " http_method LowCardinality(String) DEFAULT '',",
     " http_url String DEFAULT '',",
     " http_protocol LowCardinality(String) DEFAULT '',",
@@ -89,6 +91,8 @@ pub struct EveAlertSchema {
     pub severity: i32,
     pub rule: String,
     pub xff: String,
+    pub payload: String,
+    pub matched: Vec<(String, Vec<String>, u64, u32, String)>,
     pub http_method: String,
     pub http_url: String,
     pub http_protocol: String,
@@ -133,6 +137,7 @@ impl TryFrom<EveJsonSchema> for EveAlertSchema {
             tx_id,
             host,
             alert,
+            payload,
             app_proto,
             http,
             flow,
@@ -147,7 +152,8 @@ impl TryFrom<EveJsonSchema> for EveAlertSchema {
             None => (String::new(), String::new()),
         };
 
-        let (action, signature_id, signature, category, severity, rule, xff) = match alert {
+        let (action, signature_id, signature, category, severity, rule, xff, matched) = match alert
+        {
             Some(alert) => (
                 alert.action,
                 alert.signature_id,
@@ -156,6 +162,20 @@ impl TryFrom<EveJsonSchema> for EveAlertSchema {
                 alert.severity,
                 alert.rule.unwrap_or_default(),
                 alert.xff.unwrap_or_default(),
+                alert
+                    .matched
+                    .unwrap_or_default()
+                    .into_iter()
+                    .map(|matched| {
+                        (
+                            matched.buffer.unwrap_or_default(),
+                            matched.transforms.unwrap_or_default(),
+                            matched.offset,
+                            matched.length,
+                            matched.data,
+                        )
+                    })
+                    .collect::<Vec<_>>(),
             ),
             None => (
                 String::new(),
@@ -165,6 +185,7 @@ impl TryFrom<EveJsonSchema> for EveAlertSchema {
                 0,
                 String::new(),
                 String::new(),
+                Vec::new(),
             ),
         };
 
@@ -239,6 +260,8 @@ impl TryFrom<EveJsonSchema> for EveAlertSchema {
             severity,
             rule,
             xff,
+            payload: payload.unwrap_or_default(),
+            matched,
             http_method,
             http_url,
             http_protocol,
