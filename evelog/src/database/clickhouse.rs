@@ -2,6 +2,7 @@ use crate::config::ClickhouseCfg;
 use anyhow::{Result, anyhow, bail};
 use clickhouse::{Client, RowOwned, RowWrite, inserter::Inserter};
 use eveschema::clickhouse::eve_alert::{EVE_ALERT_SCHEMA_CREATE_SQL, EveAlertSchema};
+use eveschema::clickhouse::eve_http::{EVE_HTTP_SCHEMA_CREATE_SQL, EveHttpSchema};
 use std::sync::{Mutex, OnceLock};
 use std::time::Duration;
 use tokio::runtime::Handle;
@@ -12,9 +13,10 @@ use tracing::{error, info};
 static EVENT_WRITER: OnceLock<EventWriterHandle> = OnceLock::new();
 
 #[derive(Debug, Clone)]
+#[allow(clippy::large_enum_variant)]
 pub enum Event {
     Alert(EveAlertSchema),
-    // Future event types are added here, e.g. Http(EveHttpSchema).
+    Http(EveHttpSchema),
 }
 
 struct EventWriterHandle {
@@ -25,8 +27,8 @@ struct EventWriterHandle {
 
 struct EventWriter {
     alert: BatchWriter<EveAlertSchema>,
+    http: BatchWriter<EveHttpSchema>,
     // Future event types:
-    // http: BatchWriter<EveHttpSchema>,
     // dns: BatchWriter<EveDnsSchema>,
 }
 
@@ -34,23 +36,26 @@ impl EventWriter {
     fn new(client: Client, cfg: &ClickhouseCfg) -> Self {
         Self {
             alert: BatchWriter::new(client.clone(), "eve_alert_log", cfg.batch_size),
+            http: BatchWriter::new(client.clone(), "eve_http_log", cfg.batch_size),
         }
     }
 
     async fn write(&mut self, event: Event) {
         match event {
             Event::Alert(row) => self.alert.write_row(&row).await,
-            // EveEvent::Http(row) => self.http.write_row(&row).await,
+            Event::Http(row) => self.http.write_row(&row).await,
             // EveEvent::Dns(row) => self.dns.write_row(&row).await,
         }
     }
 
     async fn flush(&mut self) {
         self.alert.flush().await;
+        self.http.flush().await;
     }
 
     async fn end(self) {
         self.alert.end().await;
+        self.http.end().await;
     }
 }
 
@@ -142,6 +147,7 @@ pub async fn init_clickhouse_db(cfg: &ClickhouseCfg) -> Result<()> {
 
 async fn create_tables(client: &Client) -> Result<()> {
     client.query(EVE_ALERT_SCHEMA_CREATE_SQL).execute().await?;
+    client.query(EVE_HTTP_SCHEMA_CREATE_SQL).execute().await?;
 
     Ok(())
 }
