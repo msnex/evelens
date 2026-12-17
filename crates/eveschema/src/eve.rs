@@ -73,6 +73,7 @@ pub struct Http {
     pub url: Option<String>,
     pub protocol: Option<String>,
     pub status: Option<u16>,
+    pub xff: Option<String>,
     pub http_request_header: Option<String>,
     pub http_response_header: Option<String>,
     pub http_response_line: Option<String>,

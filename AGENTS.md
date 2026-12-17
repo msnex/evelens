@@ -31,6 +31,7 @@ Run lint tools to catch common mistakes and improve your code.
 pnpm --prefix web lint
 # rust
 cargo clippy --workspace --all-targets
+cargo fmt --all --check
 ```
 
 ### Build and test
