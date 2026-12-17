@@ -178,16 +178,16 @@ function AlertDetailContent({ alert }: { alert: AlertRow }) {
       <DetailSection title={t('detail.section.flow')}>
         <div className="alert-detail-grid">
           <DetailField label={t('detail.field.tsPkts')}>
-            {formatText(alert.ts_pkts)}
+            {formatText(alert.flow_ts_pkts)}
           </DetailField>
           <DetailField label={t('detail.field.tsBytes')}>
-            {formatText(alert.ts_bytes)}
+            {formatText(alert.flow_ts_bytes)}
           </DetailField>
           <DetailField label={t('detail.field.tcPkts')}>
-            {formatText(alert.tc_pkts)}
+            {formatText(alert.flow_tc_pkts)}
           </DetailField>
           <DetailField label={t('detail.field.tcBytes')}>
-            {formatText(alert.tc_bytes)}
+            {formatText(alert.flow_tc_bytes)}
           </DetailField>
           <DetailField label={t('detail.field.pktSrc')} wide>
             {formatText(alert.pkt_src)}

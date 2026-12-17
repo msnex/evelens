@@ -50,10 +50,10 @@ export function makeAlert(
           http_resp_line: 'HTTP/1.1 200 OK',
         }
       : {}),
-    ts_pkts: String(4 + index),
-    tc_pkts: String(2 + index),
-    ts_bytes: String(700 + index * 10),
-    tc_bytes: String(500 + index * 10),
+    flow_ts_pkts: String(4 + index),
+    flow_tc_pkts: String(2 + index),
+    flow_ts_bytes: String(700 + index * 10),
+    flow_tc_bytes: String(500 + index * 10),
     ...overrides,
   }
 }

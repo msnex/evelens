@@ -2,18 +2,21 @@
 
 include [Eve Header](./eve_header.md)
 
-| EveField                  | Type   | Optional | DBField   | Desc   |
-| ------------------------- | ------ | -------- | --------- | ------ |
-| http.http_method          | string | yes      | method    |        |
-| http.url                  | string | yes      | url       |        |
-| http.protocol             | string | yes      | protocol  |        |
-| http.status               | u16    | yes      | status    |        |
-| http.xff                  | string | yes      | xff       |        |
-| http.http_request_header  | string | yes      | req_hdr   |        |
-| http.http_response_header | string | yes      | resp_hdr  |        |
-| http.http_request_body    | string | yes      | req_body  | Base64 |
-| http.http_response_body   | string | yes      | resp_body | Base64 |
-| http.http_response_line   | string | yes      | resp_line |        |
+| EveField                  | Type   | Optional | DBField      | Desc   |
+| ------------------------- | ------ | -------- | ------------ | ------ |
+| http.http_method          | string | yes      | method       |        |
+| http.hostname             | string | yes      | hostname     |        |
+| http.url                  | string | yes      | url          |        |
+| http.http_user_agent      | string | yes      | user_agent   |        |
+| http.protocol             | string | yes      | protocol     |        |
+| http.status               | u16    | yes      | status       |        |
+| http.http_content_type    | string | yes      | content_type |        |
+| http.xff                  | string | yes      | xff          |        |
+| http.http_request_header  | string | yes      | req_hdr      |        |
+| http.http_response_header | string | yes      | resp_hdr     |        |
+| http.http_request_body    | string | yes      | req_body     | Base64 |
+| http.http_response_body   | string | yes      | resp_body    | Base64 |
+| http.http_response_line   | string | yes      | resp_line    |        |
 
 ## Example
 
@@ -34,6 +37,13 @@ include [Eve Header](./eve_header.md)
     "ether_type": 2048,
     "src_mac": "14:14:4b:6b:0c:85",
     "dest_mac": "14:14:4b:7d:4f:dd"
+  },
+  "flow": {
+    "pkts_toserver": 9,
+    "pkts_toclient": 5,
+    "bytes_toserver": 2534,
+    "bytes_toclient": 3640,
+    "start": "2026-12-17T15:05:48.225536+0800"
   },
   "tx_id": 0,
   "http": {

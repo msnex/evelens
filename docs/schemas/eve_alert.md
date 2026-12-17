@@ -2,31 +2,30 @@
 
 include [Eve Header](./eve_header.md)
 
-| EveField                  | Type         | Optional | DBField        | Desc   |
-| ------------------------- | ------------ | -------- | -------------- | ------ |
-| alert.action              | string       | no       | action         |        |
-| alert.signature_id        | u32          | no       | signature_id   |        |
-| alert.signature           | string       | no       | signature      |        |
-| alert.category            | string       | no       | category       |        |
-| alert.severity            | i32          | no       | severity       |        |
-| alert.rule                | string       | yes      | rule           |        |
-| alert.xff                 | string       | yes      | xff            |        |
-| alert.matched             | object array | yes      | matched        |        |
-| payload                   | string       | yes      | payload        | Base64 |
-| app_proto                 | string       | yes      | app_proto      |        |
-| http.http_method          | string       | yes      | http_method    |        |
-| http.url                  | string       | yes      | http_url       |        |
-| http.protocol             | string       | yes      | http_protocol  |        |
-| http.status               | u16          | yes      | http_status    |        |
-| http.http_request_header  | string       | yes      | http_req_hdr   | Base64 |
-| http.http_response_header | string       | yes      | http_resp_hdr  | Base64 |
-| http.http_request_body    | string       | yes      | http_req_body  | Base64 |
-| http.http_response_body   | string       | yes      | http_resp_body | Base64 |
-| http.http_response_line   | string       | yes      | http_resp_line |        |
-| flow.pkts_toserver        | u64          | yes      | ts_pkts        |        |
-| flow.pkts_toclient        | u64          | yes      | tc_pkts        |        |
-| flow.bytes_toserver       | u64          | yes      | ts_bytes       |        |
-| flow.bytes_toclient       | u64          | yes      | tc_bytes       |        |
+| EveField                  | Type         | Optional | DBField           | Desc   |
+| ------------------------- | ------------ | -------- | ----------------- | ------ |
+| alert.action              | string       | no       | action            |        |
+| alert.signature_id        | u32          | no       | signature_id      |        |
+| alert.signature           | string       | no       | signature         |        |
+| alert.category            | string       | no       | category          |        |
+| alert.severity            | i32          | no       | severity          |        |
+| alert.rule                | string       | yes      | rule              |        |
+| alert.xff                 | string       | yes      | xff               |        |
+| alert.matched             | object array | yes      | matched           |        |
+| payload                   | string       | yes      | payload           | Base64 |
+| app_proto                 | string       | yes      | app_proto         |        |
+| http.http_method          | string       | yes      | http_method       |        |
+| http.hostname             | string       | yes      | http_hostname     |        |
+| http.url                  | string       | yes      | http_url          |        |
+| http.http_user_agent      | string       | yes      | http_user_agent   |        |
+| http.protocol             | string       | yes      | http_protocol     |        |
+| http.status               | u16          | yes      | http_status       |        |
+| http.http_content_type    | string       | yes      | http_content_type |        |
+| http.http_request_header  | string       | yes      | http_req_hdr      | Base64 |
+| http.http_response_header | string       | yes      | http_resp_hdr     | Base64 |
+| http.http_request_body    | string       | yes      | http_req_body     | Base64 |
+| http.http_response_body   | string       | yes      | http_resp_body    | Base64 |
+| http.http_response_line   | string       | yes      | http_resp_line    |        |
 
 ## Matched
 
@@ -59,6 +58,13 @@ object scheam for `alert.matched`
     "ether_type": 2048,
     "src_mac": "00:00:00:00:00:00",
     "dest_mac": "00:00:00:00:00:00"
+  },
+  "flow": {
+    "pkts_toserver": 4,
+    "pkts_toclient": 3,
+    "bytes_toserver": 567,
+    "bytes_toclient": 416,
+    "start": "2026-12-16T13:59:45.849468+0800"
   },
   "tx_id": 0,
   "alert": {
@@ -100,17 +106,6 @@ object scheam for `alert.matched`
   },
   "app_proto": "http",
   "direction": "to_server",
-  "flow": {
-    "pkts_toserver": 4,
-    "pkts_toclient": 3,
-    "bytes_toserver": 567,
-    "bytes_toclient": 416,
-    "start": "2026-12-16T13:59:45.849468+0800",
-    "src_ip": "127.0.0.1",
-    "dest_ip": "127.0.0.1",
-    "src_port": 38658,
-    "dest_port": 5002
-  },
   "payload": "UE9TVCAvZGdhIEhUVFAvMS4xDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NClVzZXItQWdlbnQ6IFBvc3RtYW5SdW50aW1lLzcuNDQuMQ0KQWNjZXB0OiAqLyoNClBvc3RtYW4tVG9rZW46IGM1NzRjODk0LWRmZWYtNGJmZC04MDA2LTRmNzMwZDQ3M2Q4OQ0KSG9zdDogMTI3LjAuMC4xOjUwMDINCkFjY2VwdC1FbmNvZGluZzogZ3ppcCwgZGVmbGF0ZSwgYnINCkNvbm5lY3Rpb246IGtlZXAtYWxpdmUNCkNvbnRlbnQtTGVuZ3RoOiA0NA0KDQpZMkYwSlRJd0wyOXdkQzhsUlRVbE9UQWxPRVFsUlRVbE9FUWxPVFV1ZEhoMA==",
   "payload_length": 295,
   "stream": 1,

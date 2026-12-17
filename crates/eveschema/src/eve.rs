@@ -70,9 +70,12 @@ pub struct AlertMatched {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Http {
     pub http_method: Option<String>,
+    pub hostname: Option<String>,
     pub url: Option<String>,
+    pub http_user_agent: Option<String>,
     pub protocol: Option<String>,
     pub status: Option<u16>,
+    pub http_content_type: Option<String>,
     pub xff: Option<String>,
     pub http_request_header: Option<String>,
     pub http_response_header: Option<String>,

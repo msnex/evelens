@@ -29,10 +29,10 @@ export type AlertRow = {
   http_req_body?: string
   http_resp_body?: string
   http_resp_line?: string
-  ts_pkts: string
-  tc_pkts: string
-  ts_bytes: string
-  tc_bytes: string
+  flow_ts_pkts: string
+  flow_tc_pkts: string
+  flow_ts_bytes: string
+  flow_tc_bytes: string
 }
 
 export type AlertPage = {
@@ -91,10 +91,10 @@ export type AlertExportField =
   | 'vlan'
   | 'proto'
   | 'app_proto'
-  | 'ts_pkts'
-  | 'ts_bytes'
-  | 'tc_pkts'
-  | 'tc_bytes'
+  | 'flow_ts_pkts'
+  | 'flow_ts_bytes'
+  | 'flow_tc_pkts'
+  | 'flow_tc_bytes'
   | 'pkt_src'
   | 'http_method'
   | 'http_url'

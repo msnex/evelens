@@ -154,7 +154,7 @@ pub async fn query_alerts(
          pkt_src, tx_id, app_proto, action, signature_id, signature, category, \
          severity, rule, xff, http_method, http_url, http_protocol, \
          http_status, http_req_hdr, http_resp_hdr, http_req_body, http_resp_body, \
-         http_resp_line, ts_pkts, tc_pkts, ts_bytes, tc_bytes \
+         http_resp_line, flow_ts_pkts, flow_tc_pkts, flow_ts_bytes, flow_tc_bytes \
          FROM eve_alert_log WHERE {ALERT_TIME_FILTER}{filter_sql} \
          ORDER BY eve_alert_log.timestamp DESC LIMIT ? OFFSET ?"
     );

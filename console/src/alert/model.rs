@@ -293,13 +293,13 @@ pub struct AlertRow {
     #[serde(skip_serializing_if = "String::is_empty")]
     pub http_resp_line: String,
     #[serde(with = "u64_as_string")]
-    pub ts_pkts: u64,
+    pub flow_ts_pkts: u64,
     #[serde(with = "u64_as_string")]
-    pub tc_pkts: u64,
+    pub flow_tc_pkts: u64,
     #[serde(with = "u64_as_string")]
-    pub ts_bytes: u64,
+    pub flow_ts_bytes: u64,
     #[serde(with = "u64_as_string")]
-    pub tc_bytes: u64,
+    pub flow_tc_bytes: u64,
 }
 
 pub(crate) fn deserialize_opt_i64<'de, D>(deserializer: D) -> Result<Option<i64>, D::Error>
